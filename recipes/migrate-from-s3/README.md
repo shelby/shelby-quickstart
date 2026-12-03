@@ -68,9 +68,10 @@ CREATE SECRET shelby (
 ```
 
 Paths under `s3://your-bucket-name/` use Shelby. Every other `s3://` path uses DuckDB's
-default S3 settings. Each access key reaches only its own bucket, so to read several
-Shelby buckets, create one secret per bucket, each with that bucket's access key and its
-own `SCOPE`.
+default S3 settings. A **Whole project** access key can read every bucket in its project;
+give its secret a `SCOPE` for each bucket you query. For a key scoped to one bucket, use
+that bucket only. For buckets in different projects, create a secret for each with an
+access key from the matching project.
 
 Docs: [Migrating from S3](https://docs.shelby.xyz/tools/s3-gateway/migrating) ·
 [rclone quickstart](https://docs.shelby.xyz/tools/s3-gateway/quickstarts/rclone) ·

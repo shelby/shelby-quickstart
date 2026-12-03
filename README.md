@@ -23,9 +23,11 @@ Read its AGENTS.md first, and follow the example for our stack.
 
 You need `bash`, `curl` and `make`, plus the client you want to try. On Windows, use WSL.
 
-1. Get your bucket name, and an access key ID and secret for that bucket, at
-   [console.shelby.xyz](https://console.shelby.xyz).
-2. Copy `.env.example` to `.env` and fill in the three values.
+1. At [console.shelby.xyz](https://console.shelby.xyz), open your project's **Access
+   Keys** page. Create a key with **Whole project** scope, or choose **Bucket:** followed
+   by the bucket's name for one bucket, then copy its access key ID and secret.
+2. Copy `.env.example` to `.env` and fill in the three values. `SHELBY_BUCKET` can be any
+   bucket the key can reach.
 3. Run `make doctor`. It checks your credentials, bucket, clock and tools without writing
    anything.
 

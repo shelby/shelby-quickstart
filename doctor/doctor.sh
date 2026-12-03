@@ -162,20 +162,20 @@ fi
 # ---------- credentials and bucket -------------------------------------------
 
 if [ "$can_sign" = true ]; then
-  # ListBuckets returns only the bucket this access key belongs to.
+  # ListBuckets returns every bucket in a project key's scope, or one bucket for a
+  # bucket key. Still check the requested bucket below: an address can't match a name.
   signed_get "/"
   case "$status" in
   200)
-    owned=$(printf '%s' "$body" | grep -o '<Name>[^<]*</Name>' | sed 's/<[^>]*>//g' | head -1)
-    if [ -z "$owned" ]; then
-      report warn auth "credentials work, but ListBuckets returned no bucket"
-    elif [ "$owned" = "$bucket" ]; then
-      report ok auth "credentials work; this access key belongs to $owned"
+    visible=$(printf '%s' "$body" | grep -o '<Name>[^<]*</Name>' | sed 's/<[^>]*>//g')
+    if [ -z "$visible" ]; then
+      report warn auth "credentials work, but ListBuckets returned no buckets -> check that the key covers this project and has buckets in its scope; scope changes take about 15 seconds"
+    elif grep -Fxq -- "$bucket" <<<"$visible"; then
+      report ok auth "credentials work; the access key can reach $bucket"
     elif [[ "$bucket" =~ ^0x ]]; then
-      report ok auth "credentials work; this access key's bucket is named $owned"
+      report ok auth "credentials work; checking access to the bucket address below"
     else
-      report FAIL auth "SHELBY_BUCKET is '$bucket', but this access key belongs to '$owned' -> set SHELBY_BUCKET=$owned, or use an access key from $bucket"
-      can_sign=false
+      report warn auth "credentials work, but SHELBY_BUCKET='$bucket' isn't in ListBuckets -> check the bucket name and the key's scope; checking access below"
     fi
     ;;
   401)
@@ -197,8 +197,8 @@ if [ "$can_sign" = true ]; then
   signed_get "/$bucket?list-type=2&max-keys=1"
   case "$status" in
   200) report ok bucket "can list $bucket" ;;
-  403) report FAIL bucket "403 AccessDenied: this access key doesn't belong to $bucket -> use an access key from that bucket, or that key's bucket name, from $CONSOLE" ;;
-  404) report FAIL bucket "404 NoSuchBucket: no bucket named $bucket -> copy your bucket name from $CONSOLE" ;;
+  403) report FAIL bucket "403 AccessDenied: $bucket is outside this access key's scope or its bucket address is wrong -> check the key's scope and bucket in $CONSOLE; scope changes take about 15 seconds" ;;
+  404) report FAIL bucket "404 NoSuchBucket: no bucket named $bucket is within this access key's scope -> check the bucket name and key scope in $CONSOLE" ;;
   *) report FAIL bucket "ListObjectsV2 returned HTTP $status: $(printf '%s' "$body" | head -c 200)" ;;
   esac
 fi

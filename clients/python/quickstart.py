@@ -81,7 +81,7 @@ def explain(step: str, err: Exception) -> str:
     elif code == "AccessDenied":
         cause, fix = (
             "403 AccessDenied",
-            "SHELBY_BUCKET must be the bucket this access key belongs to",
+            "SHELBY_BUCKET must be within the access key's scope; check the key and bucket in the console",
         )
     else:
         cause, fix = f"{code or status} {message}", f"see {DOCS}/troubleshooting"

@@ -27,12 +27,14 @@ Three variables, in `.env` at the repository root (copy `.env.example`), and one
 | --- | --- |
 | `SHELBY_ACCESS_KEY_ID` | The access key ID. Starts with `SHLB`. |
 | `SHELBY_SECRET_ACCESS_KEY` | The secret of the same access key |
-| `SHELBY_BUCKET` | The name of the bucket the access key belongs to, for example `my-first-shelby-bucket` |
+| `SHELBY_BUCKET` | The name of a bucket the access key can reach, for example `my-first-shelby-bucket` |
 | `SHELBY_S3_ENDPOINT` | Optional. Overrides the endpoint. Defaults to `https://s3.beta.shelby.xyz`. |
 
-Shelby organizes these as organization → projects → buckets → access keys. A bucket can
-have several access keys, for example one per app or environment. Owners and admins create
-projects, members create buckets and access keys, and viewers can't see secrets.
+Shelby organizes resources as organization → projects → buckets. Access keys live on the
+project and have a scope: **Whole project** reaches every bucket in it, including buckets
+created later; **Bucket:** followed by the bucket's name reaches only that bucket. Create
+one key per app or environment as needed. Owners and admins create projects, members
+create buckets and access keys, and viewers can't see secrets.
 
 Only a person can get these, at <https://console.shelby.xyz>. Ask the user for them. Never
 print them, log them or commit them.
@@ -66,11 +68,13 @@ behaviours don't match Amazon S3 yet. These rules cover them:
 - Use the access key ID (`SHLB…`) and the secret as two different values.
 - Set the region to `default` and use path-style addressing. Don't discover the region
   with `GetBucketLocation`.
-- Each access key belongs to one bucket and reaches only that bucket: `ListBuckets`
-  returns just that bucket, and any other bucket name gets `404 NoSuchBucket`, as if it
-  didn't exist. People create buckets in the console or through MCP. `CreateBucket` on
-  your own bucket returns `200` and does nothing. Never create, delete or rename buckets
-  through the S3 API. For several buckets, use each bucket's own access key.
+- An access key covers either its whole project or one bucket. A project key reaches
+  every bucket in its project, including buckets created later; a bucket key reaches only
+  its bucket. `ListBuckets` returns the buckets the key can reach. An inaccessible bucket
+  name gets `404 NoSuchBucket`, as if it didn't exist. People create buckets in the
+  console or through MCP. `CreateBucket` on a bucket the key can reach returns `200` and
+  does nothing. Never create, delete or rename buckets through the S3 API. For buckets in
+  different projects, use a key from each project.
 - Set `request_checksum_calculation` to `when_required` for the AWS CLI and boto3.
   Without it, uploads fail with `501 NotImplemented`.
 - Listings lag writes by a few seconds; reads don't. Confirm a write with GET or HEAD,
