@@ -197,7 +197,7 @@ if [ "$can_sign" = true ]; then
   signed_get "/$bucket?list-type=2&max-keys=1"
   case "$status" in
   200) report ok bucket "can list $bucket" ;;
-  403) report FAIL bucket "403 AccessDenied: $bucket is outside this access key's scope or its bucket address is wrong -> check the key's scope and bucket in $CONSOLE; scope changes take about 15 seconds" ;;
+  403) report FAIL bucket "403 AccessDenied: $bucket is an address outside this access key's scope, or the address is wrong -> use its bucket name from $CONSOLE, and check the key's scope there" ;;
   404) report FAIL bucket "404 NoSuchBucket: no bucket named $bucket is within this access key's scope -> check the bucket name and key scope in $CONSOLE" ;;
   *) report FAIL bucket "ListObjectsV2 returned HTTP $status: $(printf '%s' "$body" | head -c 200)" ;;
   esac
