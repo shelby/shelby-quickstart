@@ -26,6 +26,6 @@ export const s3 = new S3Client({
   responseChecksumValidation: "WHEN_REQUIRED",
 });
 
-// The bucket this access key belongs to. Each access key reaches only its own
-// bucket, and buckets are created in the console, not over the S3 API.
+// A bucket within the access key's scope. A project key reaches every bucket in
+// its project; a bucket key reaches only its bucket. Create buckets in the console.
 export const Bucket = process.env.SHELBY_BUCKET!;
