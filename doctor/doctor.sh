@@ -131,7 +131,7 @@ fi
 
 # ---------- endpoint and clock -----------------------------------------------
 
-if ! curl --help all 2>/dev/null | grep -q -- '--aws-sigv4'; then
+if ! grep -q -- '--aws-sigv4' < <(curl --help all 2>/dev/null); then
   report FAIL tools "curl $(curl --version | head -1 | cut -d' ' -f2) can't sign requests -> install curl 7.75 or later"
   can_sign=false
 fi

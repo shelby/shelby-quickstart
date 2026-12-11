@@ -40,7 +40,7 @@ fail() { # cause, fix
 # Map an rclone or DuckDB error (its stderr, in a file) to a FAIL line with a fix.
 explain_and_fail() {
   local msg
-  msg=$(tr -d '\r' <"$1" | grep -m1 -E 'ERROR|Failed|Error|error' || tail -1 "$1")
+  msg=$(grep -m1 -E 'ERROR|Failed|Error|error' < <(tr -d '\r' <"$1") || tail -1 "$1")
   case "$msg" in
   *"StatusCode: 401"* | *Unauthorized* | *"HTTP 401"*) fail "401 Unauthorized" "run make doctor, which shows the reason" ;;
   *NoSuchBucket*) fail "404 NoSuchBucket" "copy your bucket name from $CONSOLE" ;;
