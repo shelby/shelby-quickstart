@@ -37,7 +37,7 @@ sha256() {
 # Map an rclone error (its stderr, in a file) to a FAIL line with a fix.
 explain_and_fail() {
   local msg
-  msg=$(tr -d '\r' <"$1" | grep -m1 -E 'ERROR|Failed|error' || tail -1 "$1")
+  msg=$(grep -m1 -E 'ERROR|Failed|error' < <(tr -d '\r' <"$1") || tail -1 "$1")
   case "$msg" in
   *"StatusCode: 401"* | *Unauthorized*) fail "401 Unauthorized" "run make doctor, which shows the reason" ;;
   *NoSuchBucket*) fail "404 NoSuchBucket" "copy your bucket name from $CONSOLE" ;;
