@@ -6,9 +6,10 @@ Runnable examples for [Shelby](https://shelby.xyz)'s S3-compatible API. Each one
 reads, lists and deletes objects in your bucket, checks its own results, and cleans up
 after itself. All of them run nightly against the hosted endpoint.
 
-> Looking for the version built on the Shelby SDK and CLI? It's tagged
-> [`v1.0.2`](https://github.com/shelby/shelby-quickstart/tree/v1.0.2). The SDK and CLI
-> are deprecated in favour of the S3 API.
+> The legacy SDK/CLI examples in [`v1.0.2`](https://github.com/shelby/shelby-quickstart/tree/v1.0.2)
+> are archived. Shelbynet is offline, and its stored data is not carried over to the
+> private beta. For new integrations, follow the [S3 quickstart](https://docs.shelby.xyz/protocol/quickstart).
+> If you still have the original files or backups, re-upload them to your new bucket.
 
 ## Point your agent here
 
